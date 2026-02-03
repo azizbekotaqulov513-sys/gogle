@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shaxsiy Kabinet</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#f4f4f4;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+}
+.container{
+    background:#fff;
+    padding:20px;
+    width:320px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+    text-align:center;
+}
+input{
+    width:90%;
+    padding:10px;
+    margin:6px 0;
+}
+button{
+    padding:10px 15px;
+    border:none;
+    background:#4285f4;
+    color:#fff;
+    cursor:pointer;
+    border-radius:4px;
+}
+button:hover{background:#357ae8;}
+.logout{background:#e74c3c;margin-top:10px;}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:6px;
+    font-size:12px;
+}
+th{background:#4285f4;color:#fff;}
+.del{background:#e74c3c;}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="container" id="loginBox">
+<h3>Kirish</h3>
+<input id="loginEmail" placeholder="Email">
+<input id="loginPassword" type="password" placeholder="Parol">
+<button onclick="login()">Kirish</button>
+<p><a href="#" onclick="showRegister()">Ro‘yxatdan o‘tish</a></p>
+</div>
+
+<!-- REGISTER -->
+<div class="container" id="registerBox" style="display:none;">
+<h3>Ro‘yxatdan o‘tish</h3>
+<input id="regName" placeholder="Ism">
+<input id="regEmail" placeholder="Email">
+<input id="regPassword" type="password" placeholder="Parol">
+<button onclick="register()">Saqlash</button>
+<p><a href="#" onclick="showLogin()">Kirish</a></p>
+</div>
+
+<!-- SEARCH -->
+<div class="container" id="searchBox" style="display:none;">
+<h3>Qidiruv</h3>
+<input id="query" placeholder="Google qidiruv">
+<button onclick="search()">Qidirish</button>
+<button class="logout" onclick="logout()">Chiqish</button>
+</div>
+
+<!-- ADMIN PANEL (YASHIRIN) -->
+<div class="container" id="adminBox" style="display:none; width:95%;">
+<h3>👨‍💻 Admin Panel</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ism</th>
+<th>Email</th>
+<th>Parol (hash)</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="userTable"></tbody>
+</table>
+<button class="logout" onclick="logout()">Chiqish</button>
+</div>
+
+<script>
+/* ===== YORDAMCHI ===== */
+function hash(t){ return btoa(t); }
+function hideAll(){
+    loginBox.style.display="none";
+    registerBox.style.display="none";
+    searchBox.style.display="none";
+    adminBox.style.display="none";
+}
+
+/* ===== SAHIFALAR ===== */
+function showRegister(){ hideAll(); registerBox.style.display="block"; }
+function showLogin(){ hideAll(); loginBox.style.display="block"; }
+
+/* ===== REGISTER ===== */
+function register(){
+    if(!regName.value||!regEmail.value||!regPassword.value){
+        alert("Barcha maydonlarni to‘ldiring");
+        return;
+    }
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    users.push({
+        name: regName.value,
+        email: regEmail.value,
+        password: hash(regPassword.value)
+    });
+    localStorage.setItem("users", JSON.stringify(users));
+    alert("Ro‘yxatdan o‘tildi");
+    showLogin();
+}
+
+/* ===== LOGIN ===== */
+function login(){
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    const ok = users.find(u =>
+        u.email === loginEmail.value &&
+        u.password === hash(loginPassword.value)
+    );
+    if(ok){
+        hideAll();
+        searchBox.style.display="block";
+    }else{
+        alert("Email yoki parol noto‘g‘ri");
+    }
+}
+
+/* ===== SEARCH ===== */
+function search(){
+    if(query.value){
+        window.open(
+            "https://www.google.com/search?q="+encodeURIComponent(query.value),
+            "_blank"
+        );
+    }
+}
+
+/* ===== LOGOUT ===== */
+function logout(){ showLogin(); }
+
+/* ===== ADMIN YASHIRIN KIRISH ===== */
+document.addEventListener("keydown",function(e){
+    if(e.ctrlKey && e.shiftKey && e.key==="A"){
+        e.preventDefault();
+        const pass = prompt("Admin parol:");
+        if(pass==="azizbek2010"){   // ← ADMIN PAROL
+            hideAll();
+            adminBox.style.display="block";
+            loadUsers();
+        }else{
+            alert("Noto‘g‘ri parol");
+        }
+    }
+});
+
+/* ===== ADMIN FUNKSIYALARI ===== */
+function loadUsers(){
+    const users = JSON.parse(localStorage.getItem("users")) || [];
+    userTable.innerHTML="";
+    users.forEach((u,i)=>{
+        userTable.innerHTML+=`
+        <tr>
+            <td>${i+1}</td>
+            <td>${u.name}</td>
+            <td>${u.email}</td>
+            <td>${u.password}</td>
+            <td><button class="del" onclick="deleteUser(${i})">X</button></td>
+        </tr>`;
+    });
+}
+function deleteUser(i){
+    let users = JSON.parse(localStorage.getItem("users"));
+    users.splice(i,1);
+    localStorage.setItem("users", JSON.stringify(users));
+    loadUsers();
+}
+</script>
+
+</body>
+</html>
+
